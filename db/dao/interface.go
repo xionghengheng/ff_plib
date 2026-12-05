@@ -9,6 +9,9 @@ type UserInterface interface {
 	//根据uid获取用户信息
 	GetUser(uid int64) (*model.UserInfoModel, error)
 
+	//根据uid列表批量获取用户信息
+	GetUserListByUids(uids []int64) ([]model.UserInfoModel, error)
+
 	//根据openid获取用户信息
 	GetUserByOpenId(openid string) (*model.UserInfoModel, error)
 
@@ -173,6 +176,9 @@ type CoursePackageInterface interface {
 
 	//根据课包id获取课包详情
 	GetCoursePackageById(packageId string) (*model.CoursePackageModel, error)
+
+	//根据课包id列表批量获取课包详情
+	GetCoursePackageListByIds(packageIds []string) ([]model.CoursePackageModel, error)
 
 	//按时间降序拉取某个教练的所有课课包列表
 	GetAllCoursePackageListByCoachId(coachId int, limit int) ([]model.CoursePackageModel, error)

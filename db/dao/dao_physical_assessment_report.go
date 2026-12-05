@@ -69,6 +69,16 @@ func (imp *PhysicalAssessmentReportInterfaceImp) GetPhysicalAssessmentReportList
 	return reports, err
 }
 
+// GetPhysicalAssessmentReportListByStatus 获取指定状态的全部体测报告，按提交时间倒序。
+func (imp *PhysicalAssessmentReportInterfaceImp) GetPhysicalAssessmentReportListByStatus(status int) ([]model.PhysicalAssessmentReportModel, error) {
+	var reports []model.PhysicalAssessmentReportModel
+	err := db.Get().Table(physical_assessment_report_table_name).
+		Where("status = ?", status).
+		Order("submit_ts DESC, report_id DESC").
+		Find(&reports).Error
+	return reports, err
+}
+
 // UpdatePhysicalAssessmentReportFields 通用更新报告字段，供后台修改任意字段；自动写入 update_ts。
 func (imp *PhysicalAssessmentReportInterfaceImp) UpdatePhysicalAssessmentReportFields(reportID string, updateTs int64, mapUpdates map[string]interface{}) error {
 	if mapUpdates == nil {

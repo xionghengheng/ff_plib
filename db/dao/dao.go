@@ -13,7 +13,10 @@ import (
 	"github.com/xionghengheng/ff_plib/db/model"
 )
 
-const user_tableName = "user_info"
+const (
+	user_tableName      = "user_info"
+	batchQueryChunkSize = 500
+)
 
 func (imp *UserInterfaceImp) UpsertUser(user *model.UserInfoModel) error {
 	cli := db.Get()
@@ -36,6 +39,42 @@ func (imp *UserInterfaceImp) GetUser(uid int64) (*model.UserInfoModel, error) {
 	cli := db.Get()
 	err = cli.Table(user_tableName).Where("user_id = ?", uid).First(user).Error
 	return user, err
+}
+
+func (imp *UserInterfaceImp) GetUserListByUids(uids []int64) ([]model.UserInfoModel, error) {
+	if len(uids) == 0 {
+		return []model.UserInfoModel{}, nil
+	}
+	seen := make(map[int64]struct{}, len(uids))
+	uniqueUids := make([]int64, 0, len(uids))
+	for _, uid := range uids {
+		if uid <= 0 {
+			continue
+		}
+		if _, ok := seen[uid]; ok {
+			continue
+		}
+		seen[uid] = struct{}{}
+		uniqueUids = append(uniqueUids, uid)
+	}
+	if len(uniqueUids) == 0 {
+		return []model.UserInfoModel{}, nil
+	}
+
+	cli := db.Get()
+	result := make([]model.UserInfoModel, 0, len(uniqueUids))
+	for start := 0; start < len(uniqueUids); start += batchQueryChunkSize {
+		end := start + batchQueryChunkSize
+		if end > len(uniqueUids) {
+			end = len(uniqueUids)
+		}
+		var batch []model.UserInfoModel
+		if err := cli.Table(user_tableName).Where("user_id IN (?)", uniqueUids[start:end]).Find(&batch).Error; err != nil {
+			return nil, err
+		}
+		result = append(result, batch...)
+	}
+	return result, nil
 }
 
 func (imp *UserInterfaceImp) GetUserByOpenId(openid string) (*model.UserInfoModel, error) {
@@ -327,6 +366,42 @@ func (imp *CoursePackageInterfaceImp) GetCoursePackageById(packageId string) (*m
 	cli := db.Get()
 	err = cli.Table(course_package_tableName).Where("package_id = ?", packageId).First(coursePackage).Error
 	return coursePackage, err
+}
+
+func (imp *CoursePackageInterfaceImp) GetCoursePackageListByIds(packageIds []string) ([]model.CoursePackageModel, error) {
+	if len(packageIds) == 0 {
+		return []model.CoursePackageModel{}, nil
+	}
+	seen := make(map[string]struct{}, len(packageIds))
+	uniqueIDs := make([]string, 0, len(packageIds))
+	for _, id := range packageIds {
+		if id == "" {
+			continue
+		}
+		if _, ok := seen[id]; ok {
+			continue
+		}
+		seen[id] = struct{}{}
+		uniqueIDs = append(uniqueIDs, id)
+	}
+	if len(uniqueIDs) == 0 {
+		return []model.CoursePackageModel{}, nil
+	}
+
+	cli := db.Get()
+	result := make([]model.CoursePackageModel, 0, len(uniqueIDs))
+	for start := 0; start < len(uniqueIDs); start += batchQueryChunkSize {
+		end := start + batchQueryChunkSize
+		if end > len(uniqueIDs) {
+			end = len(uniqueIDs)
+		}
+		var batch []model.CoursePackageModel
+		if err := cli.Table(course_package_tableName).Where("package_id IN (?)", uniqueIDs[start:end]).Find(&batch).Error; err != nil {
+			return nil, err
+		}
+		result = append(result, batch...)
+	}
+	return result, nil
 }
 
 func (imp *CoursePackageInterfaceImp) GetPayCoursePackageList(uid int64) ([]model.CoursePackageModel, error) {
