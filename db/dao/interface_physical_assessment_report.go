@@ -19,6 +19,10 @@ type PhysicalAssessmentReportInterface interface {
 	// GetPhysicalAssessmentReportListByUid 获取用户全部体测报告，按创建时间倒序。
 	GetPhysicalAssessmentReportListByUid(uid int64) ([]model.PhysicalAssessmentReportModel, error)
 
+	// GetPhysicalAssessmentReportListByStatus 按提交时间倒序游标分页获取指定状态的体测报告。
+	// 首页传 lastReportID=""；后续传上一页最后一条记录的 submit_ts 和 report_id。
+	GetPhysicalAssessmentReportListByStatus(status int, lastSubmitTs int64, lastReportID string, limit int) ([]model.PhysicalAssessmentReportModel, error)
+
 	// UnlockPhysicalAssessmentReport 将待解锁报告原子地变更为未提交；已解锁或已提交时不回退。
 	UnlockPhysicalAssessmentReport(packageID string, reportType int, unlockTs int64) error
 

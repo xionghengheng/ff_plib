@@ -69,6 +69,26 @@ func (imp *PhysicalAssessmentReportInterfaceImp) GetPhysicalAssessmentReportList
 	return reports, err
 }
 
+const defaultPhysicalReportPageLimit = 500
+
+// GetPhysicalAssessmentReportListByStatus 按提交时间倒序游标分页获取指定状态的体测报告。
+// 首页传 lastReportID=""；后续传上一页最后一条记录的 submit_ts 和 report_id，避免同秒漏数据。
+func (imp *PhysicalAssessmentReportInterfaceImp) GetPhysicalAssessmentReportListByStatus(status int, lastSubmitTs int64, lastReportID string, limit int) ([]model.PhysicalAssessmentReportModel, error) {
+	if limit <= 0 {
+		limit = defaultPhysicalReportPageLimit
+	}
+	var reports []model.PhysicalAssessmentReportModel
+	query := db.Get().Table(physical_assessment_report_table_name).
+		Where("status = ?", status)
+	if lastReportID != "" {
+		query = query.Where("(submit_ts < ? OR (submit_ts = ? AND report_id < ?))", lastSubmitTs, lastSubmitTs, lastReportID)
+	}
+	err := query.Order("submit_ts DESC, report_id DESC").
+		Limit(limit).
+		Find(&reports).Error
+	return reports, err
+}
+
 // UpdatePhysicalAssessmentReportFields 通用更新报告字段，供后台修改任意字段；自动写入 update_ts。
 func (imp *PhysicalAssessmentReportInterfaceImp) UpdatePhysicalAssessmentReportFields(reportID string, updateTs int64, mapUpdates map[string]interface{}) error {
 	if mapUpdates == nil {
