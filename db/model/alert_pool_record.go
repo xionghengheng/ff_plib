@@ -33,6 +33,8 @@ type AlertPoolRecordModel struct {
 	ExitReason   int    `json:"exit_reason"`
 	CoachID      int    `json:"coach_id"`
 	SnapshotJSON string `json:"snapshot_json"`
+	Remark       string `json:"remark"`
+	UpdatedBy    string `json:"updated_by"`
 	CreatedTs    int64  `json:"created_ts"`
 	UpdatedTs    int64  `json:"updated_ts"`
 }

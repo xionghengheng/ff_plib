@@ -15,6 +15,8 @@ CREATE TABLE `alert_pool_record` (
   `exit_reason` TINYINT NOT NULL DEFAULT 0 COMMENT '出池原因：1条件解除(续费/复课等)，2无有效付费课包(退费/归0)',
   `coach_id` INT NOT NULL DEFAULT 0 COMMENT '入池时最新有效付费课包归属教练 ID',
   `snapshot_json` TEXT COMMENT '入池快照 JSON（各 pool_type 按需存放，如 total_cnt/remain_cnt/last_lesson_ts）',
+  `remark` VARCHAR(1000) NOT NULL DEFAULT '' COMMENT '人工跟进备注',
+  `updated_by` VARCHAR(64) NOT NULL DEFAULT '' COMMENT '最近人工修改人',
   `created_ts` BIGINT NOT NULL DEFAULT 0 COMMENT '创建时间，Unix 秒',
   `updated_ts` BIGINT NOT NULL DEFAULT 0 COMMENT '更新时间，Unix 秒',
   PRIMARY KEY (`id`),

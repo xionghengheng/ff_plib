@@ -59,6 +59,24 @@ func (imp *AlertPoolInterfaceImp) MarkAlertPoolRecordExited(id int64, exitDate i
 		Updates(updates).Error
 }
 
+func (imp *AlertPoolInterfaceImp) GetAlertPoolRecordByID(id int64) (*model.AlertPoolRecordModel, error) {
+	record := new(model.AlertPoolRecordModel)
+	err := db.Get().Table(alertPoolRecordTableName).Where("id = ?", id).First(record).Error
+	return record, err
+}
+
+func (imp *AlertPoolInterfaceImp) UpdateAlertPoolRecordRemark(id int64, remark string, updatedBy string, updatedTs int64) error {
+	updates := map[string]interface{}{
+		"remark":     remark,
+		"updated_by": updatedBy,
+		"updated_ts": updatedTs,
+	}
+	return db.Get().Table(alertPoolRecordTableName).
+		Model(&model.AlertPoolRecordModel{}).
+		Where("id = ?", id).
+		Updates(updates).Error
+}
+
 func (imp *AlertPoolInterfaceImp) GetAlertPoolRecordListByEnterDateRange(poolType string, startDate int, endDate int, excludeInitStock bool, lastID int64, limit int) ([]model.AlertPoolRecordModel, error) {
 	if limit <= 0 {
 		limit = defaultAlertPoolPageLim
