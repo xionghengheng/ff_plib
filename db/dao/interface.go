@@ -249,6 +249,8 @@ type CoursePackageSingleLessonInterface interface {
 	AddSingleLesson2Package(stCoursePackageSingleLessonModel *model.CoursePackageSingleLessonModel) error
 	UpdateSingleLesson(uid int64, lessonId string, mapUpdates map[string]interface{}) error
 	GetSingleLessonListFinishNotSendMsgWriteComment(nowTs int64, limit int) ([]model.CoursePackageSingleLessonModel, error)
+	// 查询在 [writeOffMinTs, writeOffMaxTs] 内核销完成且尚未发送训练总结提醒的次课（不含二维码字段）
+	GetCompletedSingleLessonListNotSendTrainSummary(writeOffMinTs, writeOffMaxTs int64, limit int) ([]model.CoursePackageSingleLessonModel, error)
 	GetSingleLessonListNotFinish(nowTs int64, limit int) ([]model.CoursePackageSingleLessonModel, error)
 	GetSingleLessonListMissed(limit int) ([]model.CoursePackageSingleLessonModel, error)
 	GetTodaySingleLessonListNotSendMsgGoLesson(ts int64, limit int) ([]model.CoursePackageSingleLessonModel, error)

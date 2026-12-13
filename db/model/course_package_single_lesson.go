@@ -25,6 +25,7 @@ type CoursePackageSingleLessonModel struct {
 	ScheduledByCoach        bool   `json:"scheduled_by_coach"`          // 是否为教练排课
 	IsConfirm               bool   `json:"is_confirm"`                  // 是否已被教练确认
 	SendMsgWriteComment     bool   `json:"send_msg_write_comment"`      // 是否已发送消息提醒用户写评论
+	SendMsgTrainSummary     bool   `json:"send_msg_train_summary"`      // 是否已发送课后未填训练总结提醒给教练
 	IsGiftLesson            bool   `json:"is_gift_lesson"`              // 是否赠课（来自赠课课包）
 
 	// 旷课、取消相关

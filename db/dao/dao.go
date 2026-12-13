@@ -697,7 +697,7 @@ func (imp *CoursePackageInterfaceImp) JudgeUserHadBuyPaidPackage(uid int64) (boo
 
 const course_package_single_lesson_tableName = "course_package_single_lessons"
 
-const coursePackageSingleLessonColumnsWithoutQrCodePic = "lesson_id, package_id, create_ts, schedule_beg_ts, schedule_end_ts, status, lesson_name, duration, uid, coach_id, gym_id, course_id, appointment_id, appointment_id2, cancel_by_coach, cancel_by_coach_del_card, write_off_missed_return_cnt, send_msg_go_lesson, train_content, scheduled_by_coach, is_confirm, send_msg_write_comment, is_gift_lesson, write_off_ts, cancel_ts, is_re_write_off, is_re_cancel_off, mark_missed_tag_ts, manual_op_reason, remark, train_summary_remark, overall, professional, environment, service, continue_attend_lesson, comment_content, anonymous_comment, comment_ts"
+const coursePackageSingleLessonColumnsWithoutQrCodePic = "lesson_id, package_id, create_ts, schedule_beg_ts, schedule_end_ts, status, lesson_name, duration, uid, coach_id, gym_id, course_id, appointment_id, appointment_id2, cancel_by_coach, cancel_by_coach_del_card, write_off_missed_return_cnt, send_msg_go_lesson, train_content, scheduled_by_coach, is_confirm, send_msg_write_comment, send_msg_train_summary, is_gift_lesson, write_off_ts, cancel_ts, is_re_write_off, is_re_cancel_off, mark_missed_tag_ts, manual_op_reason, remark, train_summary_remark, overall, professional, environment, service, continue_attend_lesson, comment_content, anonymous_comment, comment_ts"
 
 func (imp *CoursePackageSingleLessonInterfaceImp) GetSingleLessonListByPackageId(uid int64, packageId string) ([]model.CoursePackageSingleLessonModel, error) {
 	var err error
@@ -759,6 +759,21 @@ func (imp *CoursePackageSingleLessonInterfaceImp) GetSingleLessonListFinishNotSe
 	cli := db.Get()
 	err = cli.Table(course_package_single_lesson_tableName).Where("status = ? AND schedule_end_ts < ?  AND send_msg_write_comment = false", model.En_LessonStatusCompleted, nowTs).Find(&vecCoursePackageSingleLessonModel).Limit(limit).Error
 	return vecCoursePackageSingleLessonModel, err
+}
+
+func (imp *CoursePackageSingleLessonInterfaceImp) GetCompletedSingleLessonListNotSendTrainSummary(writeOffMinTs, writeOffMaxTs int64, limit int) ([]model.CoursePackageSingleLessonModel, error) {
+	if limit <= 0 {
+		limit = 500
+	}
+	var records []model.CoursePackageSingleLessonModel
+	err := db.Get().Table(course_package_single_lesson_tableName).
+		Select(coursePackageSingleLessonColumnsWithoutQrCodePic).
+		Where("status = ? AND send_msg_train_summary = false AND write_off_ts >= ? AND write_off_ts <= ?",
+			model.En_LessonStatusCompleted, writeOffMinTs, writeOffMaxTs).
+		Order("write_off_ts ASC").
+		Limit(limit).
+		Find(&records).Error
+	return records, err
 }
 
 func (imp *CoursePackageSingleLessonInterfaceImp) GetTodaySingleLessonListNotSendMsgGoLesson(ts int64, limit int) ([]model.CoursePackageSingleLessonModel, error) {
