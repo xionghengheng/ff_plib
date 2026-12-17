@@ -15,7 +15,8 @@ import (
 const pass_card_gym_tableName = "pass_card_gym_info"
 
 func (imp *PassCardGymInterfaceImp) Add(gym *pass_card_model.PassCardGymInfoModel) error {
-	return db.Get().Table(pass_card_gym_tableName).Create(gym).Error
+	// 兼容没有 phone 列的通卡门店表，仅在新增时跳过该字段。
+	return db.Get().Table(pass_card_gym_tableName).Omit("Phone").Create(gym).Error
 }
 
 func (imp *PassCardGymInterfaceImp) GetGymList() ([]pass_card_model.PassCardGymInfoModel, error) {
